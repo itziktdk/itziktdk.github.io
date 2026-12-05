@@ -60,4 +60,93 @@ for(const form of document.querySelectorAll('.news-filters')) {
   filterNews();
 }
 
+for (const figure of document.querySelectorAll('[data-lab-figure]')) {
+  figure.classList.add('lab-enhanced');
+  const buttons=[...figure.querySelectorAll('[data-lab-node]')];
+  const lights=[...figure.querySelectorAll('[data-light]')];
+  function activate(key) {
+    for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.labNode===key));
+    for (const light of lights) light.classList.toggle('lit',light.dataset.light===key);
+  }
+  buttons.forEach((b,i)=> {
+    b.addEventListener('click',()=>activate(b.dataset.labNode));
+    b.addEventListener('keydown',e=>{
+      if(!['ArrowRight','ArrowLeft'].includes(e.key)) return;
+      e.preventDefault();
+      const target=buttons[(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length];
+      target.focus();
+      activate(target.dataset.labNode);
+    });
+  });
+}
+for (const quiz of document.querySelectorAll('[data-lesson-quiz]')) {
+  const cards=[...quiz.querySelectorAll('[data-quiz-card]')];
+  const count=quiz.querySelector('[data-quiz-count]');
+  const summary=quiz.querySelector('[data-quiz-summary]');
+  let active=0,score=0;
+  quiz.classList.add('quiz-active');
+  const sync=()=>{
+    cards.forEach((card,i)=>card.hidden=i!==active);
+    count.hidden=false;
+    count.textContent=active<cards.length?String(active+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0'):'DONE / 0'+cards.length;
+  };
+  for(const [i,card] of cards.entries()){
+    const field=card.querySelector('fieldset');
+    const legend=card.querySelector('legend');
+    const check=card.querySelector('[data-check-answer]');
+    const next=card.querySelector('[data-next-card]');
+    const feedback=card.querySelector('[data-feedback]');
+    const buttons=card.querySelector('.quiz-buttons');
+    buttons.hidden=false;
+    legend.tabIndex=-1;
+    check.addEventListener('click',()=>{
+      const selection=field.querySelector('input:checked');
+      feedback.hidden=false;
+      if(!selection){
+        feedback.dataset.result='missing';
+        feedback.textContent='Choose an answer before checking.';
+        feedback.focus();
+        return;
+      }
+      const good=selection.value===card.dataset.key;
+      if(good)score++;
+      for(const input of field.querySelectorAll('input')){
+        const label=input.closest('label');
+        if(input.value===card.dataset.key)label.classList.add('answer-key');
+        if(!good&&input===selection)label.classList.add('answer-miss');
+      }
+      field.disabled=true;
+      feedback.dataset.result=good?'correct':'incorrect';
+      feedback.textContent=(good?'Correct. ':'Not quite. ')+card.querySelector('[data-explanation]').content.textContent.trim();
+      check.hidden=true;
+      next.hidden=false;
+      feedback.focus();
+    });
+    next.addEventListener('click',()=>{
+      active=i+1;
+      sync();
+      if(active<cards.length){cards[active].querySelector('legend').focus();return;}
+      summary.hidden=false;
+      summary.querySelector('[data-quiz-score]').textContent=score+' of '+cards.length+' correct';
+      summary.querySelector('[data-quiz-advice]').textContent=score===cards.length?'Nice work. Try applying the same decision to the lab or continue to the next lesson.':'Revisit the decision diagram and try the scenarios again. Lab evidence still matters more than a quiz score.';
+      summary.focus();
+    });
+  }
+  quiz.querySelector('[data-quiz-retry]').addEventListener('click',()=>{
+    active=0;score=0;summary.hidden=true;
+    for(const card of cards){
+      const field=card.querySelector('fieldset');
+      field.disabled=false;
+      for(const input of field.querySelectorAll('input')){input.checked=false;input.closest('label').classList.remove('answer-key','answer-miss');}
+      const feedback=card.querySelector('[data-feedback]');
+      feedback.hidden=true;feedback.textContent='';
+      card.querySelector('[data-check-answer]').hidden=false;
+      card.querySelector('[data-next-card]').hidden=true;
+    }
+    sync();
+    cards[0].querySelector('legend').focus();
+  });
+  sync();
+}
+
 document.querySelectorAll(".tool-controls,.complete").forEach(el=>el.hidden=false);
