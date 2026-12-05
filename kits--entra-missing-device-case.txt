@@ -1,0 +1,39 @@
+---
+permalink: /kits/entra-missing-device-case.txt
+---
+SP–01 / The missing device
+SYNTHETIC TRAINING DATA
+The support channel asks you to roll back a device-compliance rollout. Before touching policy, distinguish an unknown device from a known device that failed evaluation.
+Isolate both failures without weakening access policy or treating a report-only result as a block.
+
+S01 / Entra sign-in exports
+Join requests by correlation ID. A top-level success is not the result of every evaluated policy.
+time_utc,request,user,resource,client,device,compliant,gate,legacy_gate
+09:06,req-742,ada,lab-share,browser-profile-B,,unknown,enforced:FAIL,report-only:FAIL
+09:08,req-743,ada,lab-share,browser-profile-A,dev-41,true,enforced:SUCCESS,report-only:FAIL
+09:10,req-744,ben,lab-share,browser-profile-A,dev-57,false,enforced:FAIL,report-only:FAIL
+
+S02 / Intune compliance snapshot
+Match device IDs rather than display names; use the record timestamp.
+device,user,check_in_utc,compliance,why
+dev-41,ada,09:02,compliant,baseline passed
+dev-57,ben,09:04,noncompliant,lab encryption requirement failed
+
+S03 / Policy assignment ledger
+One policy is enforced. The legacy proposal was never switched on.
+pilot policy: Require compliant device
+state: On | app: lab-share | scope: pilot-users
+legacy policy: Proposed legacy client gate
+state: Report-only | same pilot | same resource
+emergency access: excluded and controlled separately
+
+S04 / Endpoint side notes
+Reproductions used the same resource. Do not infer a specific browser defect from the records.
+Ada A: managed work profile; dev-41 present in req-743
+Ada B: secondary browser profile; no device ID in req-742
+Ben A: managed work profile; dev-57 present in req-744
+
+Operator worksheet
+1. What is the likely fault domain? What did you rule out?
+2. Which first action is scoped and reversible?
+3. How will you demonstrate both a working case and a deliberate denial?

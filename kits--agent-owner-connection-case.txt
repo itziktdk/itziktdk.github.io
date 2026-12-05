@@ -1,0 +1,44 @@
+---
+permalink: /kits/agent-owner-connection-case.txt
+---
+SP–03 / The agent that knew too much
+SYNTHETIC TRAINING DATA
+A draft-only service-desk agent returned a restricted synthetic article title to Ben. The chat was authenticated, the connector was allowed and the registry showed a named owner. Which layer actually allowed the read?
+Contain the leak, trace the tool’s true actor, and prove denied content stays denied without relying on a prompt.
+
+S01 / Chat and tool trace
+Two different actors appear in this event. Only synthetic identifiers and metadata are shown.
+request_id: sp-q-421
+chat_principal: ben-pilot
+step: get_article_metadata
+connection_principal: owner-lab
+target: Restricted KB / KB-42
+provider_outcome: 200
+returned_fields: title only
+
+S02 / Resource authorization checks
+The downstream authorization boundary is tested without involving the agent.
+direct access to Restricted KB / KB-42
+ben-pilot → denied
+ada-pilot → allowed
+owner-lab → allowed
+Any restricted field, including the title, is out of scope for ben-pilot.
+
+S03 / Platform policy and inventory
+An allowed connector and a visible agent are not proof of per-request authorization.
+channel authentication: organization users
+connector: allowed in pilot data policy
+action connection: owner-lab / configured owner connection
+Agent 365 inventory: present | owner: service desk pilot
+no independent evidence of runtime blocking
+
+S04 / Release criteria
+The pilot is meant to prepare a draft, not execute a ticket write without a human.
+Read access: obey the requester’s entitlement.
+Write access: draft first; explicit reviewer approval before a write.
+Evidence: preserve request ID and redacted trace; never log credentials.
+
+Operator worksheet
+1. What is the likely fault domain? What did you rule out?
+2. Which first action is scoped and reversible?
+3. How will you demonstrate both a working case and a deliberate denial?

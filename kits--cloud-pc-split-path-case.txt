@@ -1,0 +1,40 @@
+---
+permalink: /kits/cloud-pc-split-path-case.txt
+---
+SP–02 / The Cloud PC that was already built
+SYNTHETIC TRAINING DATA
+After a network rollout, users on one managed site cannot reach an existing Cloud PC, but the support team is considering reprovisioning. The two test paths share the same user and endpoint.
+Separate provisioning, authentication, and transport; recommend a narrow repair with rollback and proof.
+
+S01 / Windows 365 inventory
+The information here describes build and inventory, not connections from an endpoint.
+cloud_pc: cp-lab-008
+provisioning: provisioned at 10:12
+image: lab-standard
+assignment: pilot-user-03
+network used to build: Microsoft-hosted
+last_intune_check_in: 11:02
+
+S02 / Paired client reproduction
+Same pilot account, same endpoint and Windows App release; only the client network changes.
+time_utc,source,sign_in,session
+11:04,HQ managed Wi-Fi,success,transport timed out
+11:11,approved alternate test network,success,desktop opened
+11:14,HQ managed Wi-Fi,success,transport timed out
+
+S03 / Synthetic network change log
+Lab service labels, not a real allowlist. Validate required endpoints against current official guidance before making a real change.
+10:45 | proxy policy HQ-2026-18 | staged → enforced
+11:04 | HQ | session transport service | deny before connection
+11:11 | alternate route | session transport service | permitted
+
+S04 / Helpdesk note and caution
+There is working user state on the Cloud PC. Preserve it while diagnosing the path.
+Windows App versions match. No recorded policy block on the sampled sign-ins.
+The user can open an ordinary test app from the alternate network.
+Reprovisioning may delete Cloud PC data.
+
+Operator worksheet
+1. What is the likely fault domain? What did you rule out?
+2. Which first action is scoped and reversible?
+3. How will you demonstrate both a working case and a deliberate denial?

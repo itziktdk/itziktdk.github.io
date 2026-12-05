@@ -149,4 +149,68 @@ for (const quiz of document.querySelectorAll('[data-lesson-quiz]')) {
   sync();
 }
 
+for(const room of document.querySelectorAll('[data-case]')){
+ const stages=[...room.querySelectorAll('[data-case-stage]')];
+ const indicator=room.querySelector('[data-case-progress]');
+ const debrief=room.querySelector('[data-case-debrief]');
+ const recap=debrief.querySelector('[data-case-recap]');
+ let current=0,decisions=[];
+ room.classList.add('case-active');
+ function render(){
+  stages.forEach((s,i)=>s.hidden=i!==current);
+  indicator.hidden=false;
+  indicator.textContent=current===stages.length?'DEBRIEF':'DECISION '+(current+1)+' / '+stages.length;
+ }
+ function end(){
+  const decision=decisions.reduce((sum,x)=>sum+(x.kind==='best'?2:x.kind==='partial'?1:0),0);
+  const cited=decisions.filter(x=>x.cited).length;
+  debrief.hidden=false;
+  debrief.querySelector('[data-case-score]').textContent=(decision+cited)+' / 9 evidence-based score';
+  debrief.querySelector('[data-case-scoretext]').textContent=decision+' / 6 decision points · '+cited+' / 3 supporting artifacts. This is a simulated rubric, not a certification score.';
+  recap.replaceChildren();
+  for(const [i,x] of decisions.entries()){
+   const li=document.createElement('li');
+   li.textContent='Decision '+(i+1)+': '+x.chosen+' — '+x.signal+'. Artifact '+x.artifact+(x.cited?' supports this decision.':' was not the strongest evidence for this question.');
+   recap.append(li);
+  }
+  const report=[room.dataset.caseName,'Synthetic training debrief','Score: '+(decision+cited)+' / 9','',...Array.from(recap.children).map(x=>x.textContent),'',debrief.querySelector('.answerbox').innerText].join('\n');
+  debrief.querySelector('[data-case-export]').href='data:text/plain;charset=utf-8,'+encodeURIComponent(report);
+  debrief.focus();
+ }
+ for(const [i,s] of stages.entries()){
+  const lock=s.querySelector('[data-case-lock]'),next=s.querySelector('[data-case-next]');
+  const action=s.querySelector('[data-case-actions]'),outcome=s.querySelector('[data-case-outcome]');
+  const choices=s.querySelector('fieldset'),cite=s.querySelector('[data-cite]');
+  const verdict=outcome.querySelector('[data-case-verdict]'), rationale=outcome.querySelector('[data-case-rationale]');
+  const evidence=outcome.querySelector('[data-case-evidence-note]');
+  action.hidden=false;
+  lock.addEventListener('click',()=>{
+   outcome.hidden=false;
+   const input=choices.querySelector('input:checked');
+   if(!input||!cite.value){
+    outcome.dataset.kind='missing';verdict.textContent='Choose a response and cite one artifact.';rationale.textContent='Both are needed to lock this decision.';evidence.textContent='';outcome.focus();return;
+   }
+   choices.disabled=true;cite.disabled=true;
+   const cited=s.dataset.caseCitable.split(' + ').includes(cite.value);
+   const chosen=input.closest('label').lastElementChild.textContent;
+   decisions[i]={artifact:cite.value,cited,chosen,kind:input.dataset.kind,signal:input.dataset.signal};
+   outcome.dataset.kind=input.dataset.kind;verdict.textContent=input.dataset.signal;rationale.textContent=input.dataset.feedback;
+   evidence.textContent=(cited?'You cited relevant evidence. ':'Your artifact does not distinguish this decision on its own. ')+'Review '+s.dataset.caseCitable+' for the strongest signal.';
+   lock.hidden=true;next.hidden=false;outcome.focus();
+  });
+  next.addEventListener('click',()=>{current=i+1;render();if(current===stages.length)end();else stages[current].querySelector('h3').focus();});
+ }
+ room.querySelector('[data-case-retry]').addEventListener('click',()=>{
+  current=0;decisions=[];debrief.hidden=true;
+  for(const s of stages){
+   s.querySelector('fieldset').disabled=false;s.querySelectorAll('input').forEach(i=>i.checked=false);
+   let cite=s.querySelector('[data-cite]');cite.disabled=false;cite.value='';
+   s.querySelector('[data-case-outcome]').hidden=true;
+   s.querySelector('[data-case-lock]').hidden=false;s.querySelector('[data-case-next]').hidden=true;
+  }
+  render();stages[0].querySelector('h3').focus();
+ });
+ render();
+}
+
 document.querySelectorAll(".tool-controls,.complete").forEach(el=>el.hidden=false);
