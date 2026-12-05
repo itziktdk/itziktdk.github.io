@@ -36,4 +36,28 @@ permalink: /assets/site.js
   });
 })();
 
+for(const form of document.querySelectorAll('.news-filters')) {
+  const result=form.parentElement.querySelector('[data-news-results]');
+  const rows=[...result.querySelectorAll('[data-news-entry]')];
+  const sections=[...result.querySelectorAll('[data-news-section]')];
+  const count=form.querySelector('[data-news-count]');
+  function filterNews() {
+    const {q,event,month}=Object.fromEntries(new FormData(form).entries());
+    const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n=0;
+    for(const row of rows){
+      const text=row.textContent.toLowerCase();
+      row.hidden=Boolean((event&&row.dataset.event!==event)||(month&&row.dataset.month!==month)||words.some(w=>!text.includes(w)));
+      if(!row.hidden)n++;
+    }
+    for(const group of sections)group.hidden=![...group.querySelectorAll('[data-news-entry]')].some(row=>!row.hidden);
+    count.textContent=n?n+' announcements shown':'No announcements match these filters.';
+  }
+  form.hidden=false;
+  form.addEventListener('submit',e=>e.preventDefault());
+  form.addEventListener('input',filterNews);
+  form.addEventListener('reset',e=>{ e.preventDefault(); for (const key of ['q','event','month']) form.elements.namedItem(key).value=''; filterNews(); });
+  filterNews();
+}
+
 document.querySelectorAll(".tool-controls,.complete").forEach(el=>el.hidden=false);
