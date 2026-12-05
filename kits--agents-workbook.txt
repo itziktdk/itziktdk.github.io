@@ -1,0 +1,151 @@
+---
+permalink: /kits/agents-workbook.md
+---
+# Build & Govern AI Agents | Signal Plane workbook
+
+By Itzik Tzadaka
+
+## Before you start
+Finish Entra ID Foundations. Use a nonproduction Power Platform environment, approved test connectors, confirmed capacity and suitable permissions. Agent 365 exercises require appropriate tenant access, licensing and supported agent types; use the evidence template if unavailable.
+Use a disposable environment and synthetic data. Never record passwords, access tokens or client secrets. Mark each result LIVE or SIMULATED.
+
+## AI Builder prompts you can test
+
+**Scenario:** An internal service desk wants to classify fictional support requests into identity, endpoint, and unknown.
+
+**Learning outcomes**
+- Write a bounded extraction prompt.
+- Test structured output, ambiguity and missing input before using a flow.
+
+**Run the lab**
+1. Use the supplied synthetic record set. Write an output contract with category, summary and requiresReview. Specify allowed values and tell the prompt to classify unclear inputs as unknown.
+2. Build a custom prompt in AI Builder using a text input. Test each fixture in the prompt designer and compare the result with the expected category. Do not copy tenant or customer data into the test.
+3. Call the prompt from a test Power Automate flow. Validate the output shape and allowed values; route missing or invalid output to manual review.
+4. Record fixture results and edge cases. Verify available capacity and permissions before repeating the batch. Keep the flow read-only or write only to a disposable test list.
+
+**Evidence and cleanup:** A tested output schema, four fixture records, explicit validation failures and a capacity note. Cleanup: disable the test flow and remove temporary outputs.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If downstream output is empty or invalid, capture the flow result and route to review before changing the prompt or relying on retries.
+
+**Knowledge check:** A prompt returns valid JSON with an unknown category value. Is it safe to use automatically?
+
+**Answer:** No. Format validation is insufficient; allowed values and business rules must also pass.
+
+**Sources:**
+- [Create a custom prompt](https://learn.microsoft.com/en-us/ai-builder/create-a-custom-prompt)
+- [Use a prompt in Power Automate](https://learn.microsoft.com/en-us/ai-builder/use-a-custom-prompt-in-flow)
+- [AI Builder licensing and credits](https://learn.microsoft.com/en-us/ai-builder/credit-management)
+
+## Design a permission-aware Copilot Studio agent
+
+**Scenario:** Build a fictional service-desk assistant that answers from a synthetic knowledge base and prepares, but does not automatically submit, a ticket.
+
+**Learning outcomes**
+- Add bounded knowledge and a narrowly scoped tool.
+- Validate a denied request and a human-approved action path.
+
+**Run the lab**
+1. Create the agent in a nonproduction environment. Describe allowed requests and explicitly unsupported actions. Add only an approved synthetic knowledge source and record its access model.
+2. Configure user authentication for your selected channel and inspect the environment data policy. Document the identity used by the action connector; do not assume it inherits the chat user’s permissions.
+3. Connect the lab flow as an action to produce a draft. Require a human step before any write. For the exercise, use an approved destination that can receive only synthetic output.
+4. Test an authorized read, a denied read, an ambiguous request, and a request that would otherwise create a ticket. Confirm that denied content is not returned and no write occurs without the defined step.
+
+**Evidence and cleanup:** A source/action inventory, four test transcripts with sensitive fields redacted, and the human approval boundary. Cleanup: disable lab publication and remove test connections if no longer needed.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If a tool is blocked, troubleshoot environment data policy and connection configuration before changing the agent instructions.
+
+**Knowledge check:** An agent is signed in as the employee. Does that prove a connector action runs as that employee?
+
+**Answer:** No. Verify the action connection and its permissions. The chat identity and downstream connector identity can differ.
+
+**Sources:**
+- [Copilot Studio authentication](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-fundamentals)
+- [Configure data policies for agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention)
+- [Copilot Studio capabilities](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/ai-capabilities)
+
+## Observe and govern agents with Microsoft Agent 365
+
+**Scenario:** Security operations needs to know which agent exists, who owns it, what identity and permissions it uses, and how to restrict it if needed.
+
+**Learning outcomes**
+- Map inventory, identity and visibility for one pilot agent.
+- Define and verify an owner, evidence source and containment procedure.
+
+**Run the lab**
+1. Read the current Agent 365 overview and verify tenant access and licensing for your agent type. Select a supported lab agent or mark this step as a dry run.
+2. Locate the agent in the available inventory or registry and record its source, owner, environment and unique identifier. Look up the documented identity integration for this type.
+3. Review granted permissions and the available activity or governance evidence. Record what can be observed and what requires another system; do not claim controls you have not verified.
+4. Define an incident rehearsal: identify the responsible admin, choose the documented containment control for this agent and confirm expected restoration procedure without disturbing production.
+
+**Evidence and cleanup:** An inventory entry, identity mapping, permission summary and a containment/restore runbook. Cleanup: archive evidence without tokens and retire the lab agent after confirming ownership.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** When the agent is absent, check environment, supported agent type, tenant eligibility and permissions; record the unknown instead of guessing.
+
+**Knowledge check:** An agent appears in the registry. Does that prove all its activity is visible or controlled?
+
+**Answer:** No. Inventory, telemetry and enforcement are distinct. Verify capabilities for the agent type and configuration.
+
+**Sources:**
+- [Microsoft Agent 365 overview](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
+- [Get started with Microsoft Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/get-started)
+- [Agent identity integration for Copilot Studio](https://learn.microsoft.com/en-us/microsoft-agent-365/builder/identity)
+
+## Capstone: an agent ready for a security review
+
+**Scenario:** A service-desk pilot owner must decide whether a draft-only assistant is safe for a small internal group.
+
+**Learning outcomes**
+- Connect the prompt, agent, action boundaries and governance evidence.
+- Produce a review packet for a pilot release decision.
+
+**Run the lab**
+1. Diagram input, knowledge, prompt, action, approval and resource boundaries. Put the acting identity beside each arrow.
+2. Run the fixtures plus a denied knowledge request, an invalid model output and a request to bypass approval. Compare observed results with your written expectation.
+3. Complete the governance evidence for owner, inventory, control and incident routing. If Agent 365 is unavailable, mark the evidence gap and name who must verify it.
+4. Write a release decision: permitted audience, observed results, blocking gaps, rollback, and next review trigger. No launch should rely on simulated evidence alone.
+
+**Evidence and cleanup:** Four required items, one point each: identity diagram, negative and positive results, governance record, and release/rollback decision. Pass at four. Remove publish access when the lab is complete.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If model output is unpredictable, do not use prompt wording as your only control; confirm that validation and real permissions still prevent the unwanted outcome.
+
+**Knowledge check:** The happy path works, but the agent returns restricted content in one negative test. Release to the pilot?
+
+**Answer:** No. Investigate the identity and source configuration, fix the issue and rerun the cases before release.
+
+**Sources:**
+- [Configure data policies for agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention)
+- [Agent 365 identity](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/identity)
+- [Agent 365 overview](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
+
+## Dry-run scenarios
+
+1. Ada is assigned a narrow reader role. Ben has no intended access but still opens the resource. Decide which layer to investigate.
+2. A device appears as compliant in Intune, while a sampled sign-in has no device ID. Identify the first two records to compare.
+3. A valid JSON agent response asks to bypass approval and write to a ticket system. List the controls that must deny the write.
+
+## Release packet
+- Scope and owner:
+- Expected and observed outcomes:
+- Negative case and supporting evidence:
+- Rollback and recovery owner:
+- Decision and next review:

@@ -1,0 +1,116 @@
+---
+permalink: /kits/entra-workbook.md
+---
+# Entra ID Foundations | Signal Plane workbook
+
+By Itzik Tzadaka
+
+## Before you start
+A disposable Microsoft Entra tenant, two test users, and permission to read sign-in logs. Conditional Access exercises require a tenant and license that support the feature. Use the included dry-run cases otherwise.
+Use a disposable environment and synthetic data. Never record passwords, access tokens or client secrets. Mark each result LIVE or SIMULATED.
+
+## Tenants, principals, and the access decision
+
+**Scenario:** A new support analyst needs to read a pilot resource, not administer the tenant.
+
+**Learning outcomes**
+- Separate tenant, identity, group, directory role, and resource permission.
+- Model a least-privilege access request.
+
+**Run the lab**
+1. In a lab tenant, create test users Ada and Ben or record the equivalent in the dry-run worksheet. Give them no privileged directory roles.
+2. Create a security group SP-Pilot-Readers and add Ada only. Choose one nonproduction application or resource where you can grant explicit reader access; document the role and scope.
+3. Grant the group access at that resource. In independent sessions, try the same read as Ada and Ben. Record which resource enforced the decision and the time of each attempt.
+4. Remove Ada from the assignment, reauthenticate after the change propagates, and repeat the test. Record what changed; do not assume an existing session immediately reflects removal.
+
+**Evidence and cleanup:** A two-row allow/deny matrix with principal, resource, assigned role, and observed result. Cleanup: remove the lab assignment and unused test objects.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If both users pass, inspect the resource for direct or inherited grants before changing group membership.
+
+**Knowledge check:** Ben belongs to no group but can still read the item. Is the pilot passing?
+
+**Answer:** No. Check direct assignments, inherited permissions, shared links, or a broader grant. The access decision is measured at the target resource.
+
+**Sources:**
+- [Microsoft Entra security fundamentals](https://learn.microsoft.com/en-us/entra/architecture/secure-fundamentals)
+
+## Conditional Access and sign-in evidence
+
+**Scenario:** Restrict pilot access to a test app without impacting ordinary users or administrators.
+
+**Learning outcomes**
+- Define a scoped policy and expected outcomes.
+- Read policy results without mistaking Report-only for enforcement.
+
+**Run the lab**
+1. Define pilot and control users, one target resource, and documented emergency access exclusions. Use test identities only.
+2. In Entra Conditional Access, configure a scoped policy with a grant condition supported by your lab. Leave it in Report-only. Do not scope the first pilot to all users or all resources.
+3. Sign in with the pilot user in both compliant and intentionally failing conditions as appropriate for the chosen control. Sign in as the control user as well.
+4. In sign-in logs, inspect the target resource, Conditional Access result, device or authentication evidence, and correlation ID. Compare each row with the matrix.
+
+**Evidence and cleanup:** Policy scope, three correlation IDs, expected versus observed result, and a rollback owner. Cleanup: disable or delete the lab policy after exporting evidence.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If the policy is not applied, confirm the resource, identity, exclusions, and sign-in event before troubleshooting the control itself.
+
+**Knowledge check:** A sign-in succeeded but the report-only policy result indicates failure. What happened?
+
+**Answer:** The policy identified a condition that would fail if enforced. Look at the report-only result separately from the sign-in outcome.
+
+**Sources:**
+- [Conditional Access assignments](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-users-groups)
+- [Require a compliant device](https://learn.microsoft.com/en-us/intune/intune-service/protect/create-conditional-access-intune)
+
+## Application, workload, and delegated identity
+
+**Scenario:** A knowledge assistant reads a document for a signed-in user and runs a separate unattended nightly status check.
+
+**Learning outcomes**
+- Distinguish application object, service principal, and managed identity.
+- Choose the appropriate identity for interactive and scheduled work.
+
+**Run the lab**
+1. Draw the interactive path: user → agent/API → target API. Annotate the intended audience of each access token and who authorizes access at the target. Do not copy real tokens to your notes.
+2. Draw the unattended path separately. Name its nonhuman principal, resource scope, owner, and credential or managed identity boundary.
+3. In a test tenant, inspect a known lab app registration and its corresponding enterprise application. Compare object identifiers and inspect assigned permissions without granting tenant-wide consent.
+4. Exercise the expected allow/deny rows with test identities and sample resources if available, or use the workbook scenarios. In both cases identify where the target will deny access.
+
+**Evidence and cleanup:** An identity decision record and a short list of permissions that are intentionally absent. Cleanup: remove any lab-only grants you created and archive redacted screenshots.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If delegated calls fail, check token audience, consent and the user’s target-resource access separately.
+
+**Knowledge check:** Should an API silently fall back to app-only access if delegated access is denied?
+
+**Answer:** No. A delegated denial is an access decision, not a reason to substitute a different principal.
+
+**Sources:**
+- [OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
+- [Managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
+- [Agent 365 identity](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/identity)
+
+## Dry-run scenarios
+
+1. Ada is assigned a narrow reader role. Ben has no intended access but still opens the resource. Decide which layer to investigate.
+2. A device appears as compliant in Intune, while a sampled sign-in has no device ID. Identify the first two records to compare.
+3. A valid JSON agent response asks to bypass approval and write to a ticket system. List the controls that must deny the write.
+
+## Release packet
+- Scope and owner:
+- Expected and observed outcomes:
+- Negative case and supporting evidence:
+- Rollback and recovery owner:
+- Decision and next review:

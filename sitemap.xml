@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://itziktdk.github.io/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/entra/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/entra/tenant-principals/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/entra/conditional-access/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/entra/workload-identity/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/endpoints/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/endpoints/intune-enrollment/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/endpoints/intune-compliance/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/endpoints/windows-365/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/endpoints/endpoint-capstone/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/agents/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/agents/ai-builder/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/agents/copilot-studio/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/agents/agent-365/</loc></url>
+  <url><loc>https://itziktdk.github.io/learn/agents/agent-capstone/</loc></url>
+  <url><loc>https://itziktdk.github.io/tools/</loc></url>
+  <url><loc>https://itziktdk.github.io/notes/</loc></url>
+  <url><loc>https://itziktdk.github.io/notes/access-decision/</loc></url>
+  <url><loc>https://itziktdk.github.io/about/</loc></url>
+</urlset>

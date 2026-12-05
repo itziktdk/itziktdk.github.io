@@ -1,0 +1,147 @@
+---
+permalink: /kits/endpoints-workbook.md
+---
+# Intune & Windows 365 | Signal Plane workbook
+
+By Itzik Tzadaka
+
+## Before you start
+Finish Entra ID Foundations. Use an isolated Intune test tenant, a supported test Windows device or VM, and appropriately licensed test users. Windows 365 steps require a suitable Enterprise license and supported provisioning setup.
+Use a disposable environment and synthetic data. Never record passwords, access tokens or client secrets. Mark each result LIVE or SIMULATED.
+
+## Enroll and baseline Windows with Intune
+
+**Scenario:** A pilot laptop appears in Entra but the desktop support team cannot tell whether Intune manages it.
+
+**Learning outcomes**
+- Choose an enrollment method for your pilot.
+- Verify that configuration reached the intended device.
+
+**Run the lab**
+1. Record intended ownership, Windows edition, supported enrollment method, required licensing, MDM scope and pilot group. Keep any production device out.
+2. Enroll a supported lab device with the method you selected. Record the account and timestamps. In Windows, check the work account connection and use dsregcmd /status to inspect join state. Redact identifiers when sharing.
+3. In Intune, match the device record and recent check-in. Assign one benign Settings Catalog setting to the lab group and record the expected device effect.
+4. Initiate a sync, then inspect assignment and per-setting status. Compare the observed local setting with Intune reporting before adding further profiles.
+
+**Evidence and cleanup:** A three-stage join/enrollment/configuration record with a device-side observation and an Intune observation. Cleanup: unassign the test setting; retire only the isolated lab device if required.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If there is no check-in, check licensing, MDM scope, enrollment restrictions and the device event logs before changing the Settings Catalog profile.
+
+**Knowledge check:** Does AzureAdJoined: YES alone prove MDM enrollment?
+
+**Answer:** No. Confirm the device in Intune, management state and check-in before treating the endpoint as managed.
+
+**Sources:**
+- [Windows enrollment guide](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide)
+- [Windows management deployment guide](https://learn.microsoft.com/en-us/intune/fundamentals/platform-guide-windows)
+
+## Connect Intune compliance to access
+
+**Scenario:** A lab application should be accessible from a known compliant Windows device, not from an unknown device.
+
+**Learning outcomes**
+- Define an observable compliance control.
+- Separate missing device context from an actual noncompliant result.
+
+**Run the lab**
+1. Configure a Windows compliance policy using a requirement you can safely observe in a test environment. Assign only to the pilot scope and document noncompliance timing.
+2. Confirm evaluation in Intune and capture compliant versus failing/unregistered test cases. Account for grace periods and reporting delays.
+3. In Entra, create a report-only policy for the test app with the compliant-device grant requirement. Exclude emergency accounts and use your Entra lab evidence format.
+4. Test from a compliant device and a control session without a recognized device. Compare the device ID, compliance claim and policy outcome in the sign-in logs.
+
+**Evidence and cleanup:** A decision table for compliant, noncompliant, and unidentified devices. Cleanup: remove lab assignments and reset the pilot policy.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** If policy reports differ by client, compare both sign-ins and verify the actual client supported the expected device context.
+
+**Knowledge check:** The device is compliant in Intune, but the sign-in has no device ID. Where do you investigate?
+
+**Answer:** Start with the client, browser profile, or sign-in context that supplied the signal; do not assume the Intune compliance policy failed.
+
+**Sources:**
+- [Require a compliant device](https://learn.microsoft.com/en-us/intune/intune-service/protect/create-conditional-access-intune)
+
+## Provision and operate a Windows 365 Cloud PC
+
+**Scenario:** One licensed pilot user needs a Cloud PC, with a first-login check and a clear support handoff.
+
+**Learning outcomes**
+- Build a pilot provisioning policy and follow its lifecycle.
+- Distinguish provisioning failure from connection and in-session issues.
+
+**Run the lab**
+1. Confirm licensing, a supported join model, network prerequisites and the chosen image. For a simple lab, evaluate Microsoft Entra join with a Microsoft-hosted network if available and suitable.
+2. Create a Windows 365 Enterprise provisioning policy for a new pilot group; record image, join/network configuration, and assignment. Check that your test user receives the intended license and policy.
+3. Monitor provisioning in Intune. After completion, connect with a supported client and confirm first sign-in, expected configuration and an ordinary application launch.
+4. Capture one troubleshooting decision tree: failed provisioning → inspect provisioning details; provisioned but cannot connect → inspect client/network/access; session opens but policy missing → inspect Intune assignment and check-in.
+
+**Evidence and cleanup:** An assignment-to-session timeline, provisioning proof, and a support decision tree. Cleanup: remove the lab license only when no needed data remains; verify lifecycle and retention implications first.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** For hybrid and custom network deployments, check the configured dependencies in Microsoft’s provisioning guidance before comparing them with a cloud-native baseline.
+
+**Knowledge check:** A Cloud PC shows as provisioned, but sign-in is blocked. Should you reprovision immediately?
+
+**Answer:** No. First distinguish access policy, identity and connectivity from a failed build. Reprovisioning can remove user data.
+
+**Sources:**
+- [Create a provisioning policy](https://learn.microsoft.com/en-us/windows-365/enterprise/create-provisioning-policy)
+- [Troubleshoot Windows 365 provisioning errors](https://learn.microsoft.com/en-us/troubleshoot/windows-365/provisioning-errors)
+- [Windows 365 requirements](https://learn.microsoft.com/en-us/windows-365/enterprise/requirements)
+
+## Capstone: a Cloud PC rollout you can defend
+
+**Scenario:** A support team needs a small pilot before expanding Cloud PC access to the rest of the business.
+
+**Learning outcomes**
+- Combine Entra, Intune, and Windows 365 into one controlled pilot.
+- Package evidence, rollback, and escalation for someone else to operate.
+
+**Run the lab**
+1. Draw the four handoffs: license and assignment, provisioning, Intune management, and Entra access. Assign an owner and evidence source to each.
+2. Test a successful pilot user and a negative case that fails for an intentional, documented reason. If you cannot access all systems, mark simulation versus live evidence explicitly.
+3. Triage one seeded case from the workbook; name the first log or status view and one action you would avoid.
+4. Submit a one-page rollout decision with success thresholds, scope, exception rules, fallback, and a named rollback owner.
+
+**Evidence and cleanup:** Four required items, one point each: scope and ownership, positive and negative evidence, a troubleshooting decision tree, and safe rollback. Pass at four. Remove lab policies and confirm cleanup.
+
+| Test identity | Signal or action | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+**If blocked:** Do not count a simulated success as a live validation when making the rollout decision.
+
+**Knowledge check:** What evidence differentiates a provisioning problem from an access problem?
+
+**Answer:** The provisioning state and timeline establish whether the Cloud PC exists. Sign-in or client evidence establishes why an existing Cloud PC cannot be reached.
+
+**Sources:**
+- [Windows 365 provisioning](https://learn.microsoft.com/en-us/windows-365/enterprise/provisioning)
+- [Windows 365 troubleshooting](https://learn.microsoft.com/en-us/windows-365/enterprise/troubleshooting)
+
+## Dry-run scenarios
+
+1. Ada is assigned a narrow reader role. Ben has no intended access but still opens the resource. Decide which layer to investigate.
+2. A device appears as compliant in Intune, while a sampled sign-in has no device ID. Identify the first two records to compare.
+3. A valid JSON agent response asks to bypass approval and write to a ticket system. List the controls that must deny the write.
+
+## Release packet
+- Scope and owner:
+- Expected and observed outcomes:
+- Negative case and supporting evidence:
+- Rollback and recovery owner:
+- Decision and next review:
