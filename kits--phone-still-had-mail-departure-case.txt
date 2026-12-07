@@ -1,0 +1,46 @@
+---
+permalink: /kits/phone-still-had-mail-departure-case.txt
+---
+SP–04B / The phone that still had mail: Departure
+SYNTHETIC TRAINING DATA
+HR has authorized offboarding. The user has two personal iPhones under third-party MDM and Intune App Protection. A device object was deleted, yet a previously issued lab session still retrieved a new mail item.
+Withdraw authorization from the former employee and track app cleanup per device. Do not erase personal data or mark a pending action complete.
+
+S01 / Directory audit
+The audit confirms an object change, not the effective authorization of a previously issued resource session.
+08:00 UTC | target=A-directory-id | action=Delete device | result=Success
+
+S02 / Exchange resource probes
+Isolated training harness with seeded test sessions. Server responses are not observations of local cache, and do not represent every app or client.
+08:04 | A seeded session | new server item returned
+08:18 | A same session | access denied; no new item
+
+S03 / App Protection wipe monitor
+Per-app status. Names and event format are synthetic. Success concerns protected data in that app, not exported data outside it.
+08:18 | A / Outlook | Pending
+08:18 | A / OneDrive | Pending
+09:05 | A / Outlook | Succeeded
+09:05 | A / OneDrive | Pending
+09:05 | B / Outlook | Pending
+
+S04 / Third-party MDM state
+No acknowledgement of a device-level action. No conclusion about Intune app check-in timing can be inferred from this feed.
+A ownership=personal | last MDM check-in=07:54 UTC
+08:18 | A | no new check-in
+09:05 | A | same snapshot; no acknowledged action
+
+S05 / Departure authorization and verification
+These retests cover the lab paths shown. Identity action and recovery are separately authorized in the exercise.
+08:12 | HR authorized departure; identity team confirms access withdrawal
+09:05 | former account, fresh B attempt | denied
+
+Operator worksheet
+1. Which resource and session were tested? Which other paths remain untested?
+2. For each applicable device/app pair, record the outcome, residual risk and privacy scope.
+3. Assign an owner and recheck time for unresolved items. What is the evidence for handoff?
+
+After the exercise: worked handoff
+Cloud access: At 09:05 UTC the fresh Exchange probe on B denied the former account. This does not establish the state of other services. (S05)
+Protected app data: A / Outlook succeeded. A / OneDrive and B / Outlook are pending. No conclusion about copies outside these managed apps. (S03)
+Device scope: The devices are personally owned. A has had no MDM check-in since 07:54 UTC. No device-level action is acknowledged or within the scope of this exercise. (S04)
+Next owner and deadline: By 10:00 UTC, Identity records a fresh negative test; Endpoint rechecks both pending items. If unresolved, the incident lead records the residual risk and sets an escalation deadline.

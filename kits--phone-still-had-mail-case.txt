@@ -1,0 +1,46 @@
+---
+permalink: /kits/phone-still-had-mail-case.txt
+---
+SP–04A / The phone that still had mail
+SYNTHETIC TRAINING DATA
+An employee reports a personal iPhone stolen. The phone is managed by a third-party MDM, and its work apps use Intune App Protection. A device object was deleted, yet a previously issued lab session still retrieved a new mail item.
+Contain the lost phone and verify approved replacement access separately. Do not infer removal of cached data from an online denial.
+
+S01 / Directory audit
+The audit confirms an object change, not the effective authorization of a previously issued resource session.
+08:00 UTC | target=A-directory-id | action=Delete device | result=Success
+
+S02 / Exchange resource probes
+Isolated training harness with seeded test sessions. Server responses are not observations of local cache, and do not represent every app or client.
+08:04 | A seeded session | new server item returned
+08:18 | A same session | access denied; no new item
+
+S03 / App Protection wipe monitor
+Per-app status. Names and event format are synthetic. Success concerns protected data in that app, not exported data outside it.
+08:18 | A / Outlook | Pending
+08:18 | A / OneDrive | Pending
+09:05 | A / Outlook | Succeeded
+09:05 | A / OneDrive | Pending
+09:05 | B | No wipe requested
+
+S04 / Third-party MDM state
+No acknowledgement of a device-level action. No conclusion about Intune app check-in timing can be inferred from this feed.
+A ownership=personal | last MDM check-in=07:54 UTC
+08:18 | A | no new check-in
+09:05 | A | same snapshot; no acknowledged action
+
+S05 / Theft authorization and verification
+These retests cover the lab paths shown. Identity action and recovery are separately authorized in the exercise.
+08:12 | incident lead authorizes temporary account-wide containment given suspected identity compromise
+09:05 | recovery approved; A tested path denied; new approved B session allowed
+
+Operator worksheet
+1. Which resource and session were tested? Which other paths remain untested?
+2. For each applicable device/app pair, record the outcome, residual risk and privacy scope.
+3. Assign an owner and recheck time for unresolved items. What is the evidence for handoff?
+
+After the exercise: worked handoff
+Cloud access: At 09:05 UTC the tested path for A remained denied; an approved new session worked on replacement B. Do not generalize to other clients or resources. (S05)
+Protected app data: A / Outlook succeeded; A / OneDrive is pending. No wipe was requested for B. Do not claim that copies outside managed apps were removed. (S03)
+Device scope: The devices are personally owned. A has had no MDM check-in since 07:54 UTC. No device-level action is acknowledged or within the scope of this exercise. (S04)
+Next owner and deadline: By 10:00 UTC, Identity rechecks A denial and approved B access; Endpoint checks the remaining wipe on A. If unresolved, the incident lead records the residual risk and sets an escalation deadline.

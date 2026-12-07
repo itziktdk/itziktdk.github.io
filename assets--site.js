@@ -166,45 +166,58 @@ for(const room of document.querySelectorAll('[data-case]')){
   const cited=decisions.filter(x=>x.cited).length;
   debrief.hidden=false;
   debrief.querySelector('[data-case-score]').textContent=(decision+cited)+' / 9 evidence-based score';
-  debrief.querySelector('[data-case-scoretext]').textContent=decision+' / 6 decision points · '+cited+' / 3 supporting artifacts. This is a simulated rubric, not a certification score.';
+  debrief.querySelector('[data-case-scoretext]').textContent=decision+' / 6 decision points · '+cited+' / 3 corroborated decisions. This is a simulated rubric, not a certification score.';
   recap.replaceChildren();
   for(const [i,x] of decisions.entries()){
    const li=document.createElement('li');
-   li.textContent='Decision '+(i+1)+': '+x.chosen+' — '+x.signal+'. Artifact '+x.artifact+(x.cited?' supports this decision.':' was not the strongest evidence for this question.');
+   li.textContent='Decision '+(i+1)+': '+x.chosen+' — '+x.signal+'. Evidence: '+x.artifacts.join(' + ')+(x.cited?' corroborates this decision.':' did not corroborate the chosen decision for full credit.');
    recap.append(li);
   }
-  const report=[room.dataset.caseName,'Synthetic training debrief','Score: '+(decision+cited)+' / 9','',...Array.from(recap.children).map(x=>x.textContent),'',debrief.querySelector('.answerbox').innerText].join('\n');
+  const handoff=debrief.querySelector('[data-case-handoff]');
+  const example=handoff?['','Worked handoff',...Array.from(handoff.querySelectorAll('dt')).map(term=>term.textContent+': '+term.nextElementSibling.textContent)]:[];
+  const report=[room.dataset.caseName,'Synthetic training debrief','Score: '+(decision+cited)+' / 9','',...Array.from(recap.children).map(x=>x.textContent),'',debrief.querySelector('.answerbox').innerText,...example].join('\n');
   debrief.querySelector('[data-case-export]').href='data:text/plain;charset=utf-8,'+encodeURIComponent(report);
   debrief.focus();
  }
  for(const [i,s] of stages.entries()){
   const lock=s.querySelector('[data-case-lock]'),next=s.querySelector('[data-case-next]');
   const action=s.querySelector('[data-case-actions]'),outcome=s.querySelector('[data-case-outcome]');
-  const choices=s.querySelector('fieldset'),cite=s.querySelector('[data-cite]');
+  const choices=s.querySelector('fieldset'),cites=[...s.querySelectorAll('[data-cite]')];
+  const board=room.closest('.case-layout')?.querySelector('.case-evidence');
+  function inspect(select){
+   const inline=s.querySelector('[data-case-inspect="'+select.dataset.cite+'"]');
+   const record=board?.querySelector('[id$="artifact-'+select.value+'"]');
+   inline.hidden=!record;
+   inline.querySelector('strong').textContent=record?.querySelector('summary strong')?.textContent||'';
+   inline.querySelector('code').textContent=record?.querySelector('code')?.textContent||'';
+  }
+  cites.forEach(select=>select.addEventListener('change',()=>inspect(select)));
   const verdict=outcome.querySelector('[data-case-verdict]'), rationale=outcome.querySelector('[data-case-rationale]');
   const evidence=outcome.querySelector('[data-case-evidence-note]');
   action.hidden=false;
   lock.addEventListener('click',()=>{
    outcome.hidden=false;
    const input=choices.querySelector('input:checked');
-   if(!input||!cite.value){
-    outcome.dataset.kind='missing';verdict.textContent='Choose a response and cite one artifact.';rationale.textContent='Both are needed to lock this decision.';evidence.textContent='';outcome.focus();return;
+   const artifacts=cites.map(x=>x.value);
+   if(!input||artifacts.some(x=>!x)||new Set(artifacts).size!==cites.length){
+    outcome.dataset.kind='missing';verdict.textContent='Choose a response and two different artifacts.';rationale.textContent='One source shows an observation; the other must cross-check it.';evidence.textContent='';outcome.focus();return;
    }
-   choices.disabled=true;cite.disabled=true;
-   const cited=s.dataset.caseCitable.split(' + ').includes(cite.value);
+   choices.disabled=true;cites.forEach(select=>select.disabled=true);
+   const relevant=s.dataset.caseCitable.split(' + ');
+   const cited=input.dataset.kind==='best'&&artifacts.every(x=>relevant.includes(x));
    const chosen=input.closest('label').lastElementChild.textContent;
-   decisions[i]={artifact:cite.value,cited,chosen,kind:input.dataset.kind,signal:input.dataset.signal};
+   decisions[i]={artifacts,cited,chosen,kind:input.dataset.kind,signal:input.dataset.signal};
    outcome.dataset.kind=input.dataset.kind;verdict.textContent=input.dataset.signal;rationale.textContent=input.dataset.feedback;
-   evidence.textContent=(cited?'You cited relevant evidence. ':'Your artifact does not distinguish this decision on its own. ')+'Review '+s.dataset.caseCitable+' for the strongest signal.';
+   evidence.textContent=cited?'Your two records corroborate this decision.':'To earn the evidence point, pair a supported decision with two records from '+s.dataset.caseCitable+'.';
    lock.hidden=true;next.hidden=false;outcome.focus();
   });
   next.addEventListener('click',()=>{current=i+1;render();if(current===stages.length)end();else stages[current].querySelector('h3').focus();});
  }
  room.querySelector('[data-case-retry]').addEventListener('click',()=>{
-  current=0;decisions=[];debrief.hidden=true;
+  current=0;decisions=[];debrief.hidden=true;debrief.querySelector('[data-case-handoff]')?.removeAttribute('open');
   for(const s of stages){
    s.querySelector('fieldset').disabled=false;s.querySelectorAll('input').forEach(i=>i.checked=false);
-   let cite=s.querySelector('[data-cite]');cite.disabled=false;cite.value='';
+   s.querySelectorAll('[data-cite]').forEach(cite=>{cite.disabled=false;cite.value='';});s.querySelectorAll('[data-case-inspect]').forEach(panel=>panel.hidden=true);
    s.querySelector('[data-case-outcome]').hidden=true;
    s.querySelector('[data-case-lock]').hidden=false;s.querySelector('[data-case-next]').hidden=true;
   }
